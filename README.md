@@ -1,17 +1,23 @@
 # Binova Business Simulator (`v1.0.0`)
 
-**0 Dependencies · Stdlib-Only · Python + Node.js Verified Parity · Clean-Room Open Source**
+**0 Dependencies · Stdlib-Only · Python + Node.js Verified Parity · Offline HTML App · Clean-Room Open Source**
 
 An open-source 6-stage Business Simulator and Public AI Skill by **[Binova Institute](https://binovainstitute.com)** (PT Inovasi Berdampak Besar) to stress-test **Problem-Solution Fit**, **Product-Market Fit**, **Business Model Fit (Offer x Pricing x Unit Economics)**, and **Funnel Closing** before committing capital or engineering time.
 
-## Two Ways to Run
+- **Official Landing Page & Quick Preview:** https://binovainstitute.com/business-simulator/
+- **Deep-Dive Guide (Blog):** https://binovainstitute.com/blog/business-simulator-validasi-ide-harga-unit-economics/
+- **Machine-Readable Markdown:** https://binovainstitute.com/business-simulator/index.md
+- **Agent Skills Discovery Index (SHA-256):** https://binovainstitute.com/.well-known/agent-skills/index.json
 
-1. **As an Open-Source CLI, Library & Offline Web App (Zero Dependencies):**
-   - Open `app/index.html` directly in any browser (100% offline, zero server or CDN calls) to run SSR Pricing, Correlated Monte Carlo, and PPI++ Human Calibration interactively.
+## Three Ways to Run
+
+1. **As a 100% Offline Browser App (No Setup):**
+   - Open [`app/index.html`](app/index.html) directly in any modern browser. Zero CDN calls, bilingual EN/ID toggle, interactive SSR WTP, 10,000-trial Correlated Monte Carlo, PPI++ Calibrator, SVG charts, and JSON export.
+2. **As an Open-Source CLI & Library (Zero Dependencies):**
    - Run deterministic Python 3 stdlib scripts (`scripts/`) or Node.js ESM (`core/engine.mjs`) with zero `pip install` or `npm install` requirements.
    - Generate crisp vector **SVG charts** (4-panel Sweet-Spot + Heatmap and 2-panel Correlated Monte Carlo + Tornado Sensitivity).
-   - Verify 100% mathematical parity across Python and Node.js anytime with `npm test`.
-2. **As a Public AI Skill (Gemini, Claude Code, Codex, Cursor):**
+   - Verify 100% mathematical parity across Python and Node.js anytime with `npm test` (5/5 parity tests).
+3. **As a Public AI Skill (Gemini, Claude Code, Codex, Cursor):**
    - Full Engine Skill: `SKILL.md` (with `AGENTS.md` and `.claude-plugin/marketplace.json`).
    - Script-Free Chat-Lite Edition: `SKILL-chat.md` (for chat-only interfaces).
 
@@ -39,11 +45,11 @@ python3 scripts/unit_economics_monte_carlo.py --input examples/ue_sample.json --
 python3 scripts/aipw_ppi_calibrator.py --input examples/ppi_sample.json --alpha 0.05
 ```
 
-## Binova CFO Open-Source Collection
+## Binova Open-Source Decision & Finance Collection
 
-- **[Financial Review Canvas](https://github.com/binovainstitute/financial-review-canvas)** (`v1.0.0`): Audit trailing 3 to 24 month financial statements before making capital decisions.
-- **[Financial Decision Canvas](https://github.com/binovainstitute/financial-decision-canvas)** (`v1.2.0`): Stress-test capital decisions across 5 financial gates.
-- **[Business Simulator](https://github.com/binovainstitute/business-simulator)** (`v1.0.0`): Validate market demand, pricing sweet spots, unit economics risk, and sales closing scripts.
+- **[Business Simulator](https://binovainstitute.com/business-simulator/)** (`v1.0.0`, [GitHub](https://github.com/binovainstitute/business-simulator)): Validate market demand, pricing sweet spots, unit economics risk, and sales closing scripts.
+- **[Financial Review Canvas](https://binovainstitute.com/financial-review-canvas/)** (`v1.0.0`, [GitHub](https://github.com/binovainstitute/financial-review-canvas)): Audit trailing 3 to 24 month financial statements before making capital decisions.
+- **[Financial Decision Canvas](https://binovainstitute.com/financial-decision-canvas/)** (`v1.2.0`, [GitHub](https://github.com/binovainstitute/financial-decision-canvas)): Stress-test capital decisions across 5 financial gates.
 
 ## License & Academic Attribution
 
