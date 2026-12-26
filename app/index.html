@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Binova Business Simulator - Offline App (v1.0.0)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --brand: #0f766e;
+      --brand-ink: #ffffff;
+      --accent: #0284c7;
+      --warn: #b45309;
+      --danger: #b91c1c;
+      --ok: #15803d;
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--sans); background: var(--bg); color: var(--ink); line-height: 1.5; }
+    header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 16px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand-title { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
+    .brand-sub { font-size: 0.85rem; color: var(--muted); }
+    .badge { display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #ccfbf1; color: #115e59; margin-left: 8px; }
+    .controls { display: flex; gap: 8px; align-items: center; }
+    button { font-family: inherit; font-size: 0.88rem; font-weight: 600; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); cursor: pointer; }
+    button.primary { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+    button:hover { filter: brightness(0.97); }
+    main { max-width: 1120px; margin: 24px auto; padding: 0 20px 48px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .tab-btn { padding: 10px 16px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
+    .tab-btn.active { background: var(--ink); color: #ffffff; border-color: var(--ink); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .grid-2 { display: grid; grid-template-columns: minmax(280px, 1fr) minmax(320px, 1.35fr); gap: 20px; }
+    @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+    .card h2 { margin: 0 0 8px; font-size: 1.05rem; }
+    .card p.hint { margin: 0 0 12px; font-size: 0.85rem; color: var(--muted); }
+    textarea { width: 100%; min-height: 290px; font-family: var(--mono); font-size: 0.78rem; padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: #f8fafc; color: var(--ink); resize: vertical; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .kpi { border: 1px solid var(--border); border-radius: 10px; padding: 12px; background: #f8fafc; }
+    .kpi-label { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi-val { font-size: 1.15rem; font-weight: 700; margin-top: 4px; }
+    .ok { color: var(--ok); }
+    .warn { color: var(--warn); }
+    .danger { color: var(--danger); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; margin-top: 10px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    th { background: #f1f5f9; font-weight: 600; }
+    .svg-box { margin-top: 16px; border: 1px solid var(--border); border-radius: 10px; padding: 12px; background: #ffffff; overflow-x: auto; }
+    .err { color: var(--danger); background: #fef2f2; border: 1px solid #fecaca; padding: 10px 12px; border-radius: 8px; font-size: 0.85rem; margin-top: 10px; display: none; }
+    footer { max-width: 1120px; margin: 0 auto; padding: 16px 20px 32px; font-size: 0.8rem; color: var(--muted); border-top: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="brand-title">Binova Business Simulator <span class="badge">v1.0.0 Offline</span></div>
+      <div class="brand-sub" id="sub-copy">100% Client-Side Engine (0 Dependencies) | Apache-2.0 &amp; CC BY-SA 4.0</div>
+    </div>
+    <div class="controls">
+      <button id="lang-toggle" type="button">EN / ID</button>
+      <button id="export-btn" type="button">Export JSON</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="ssr" type="button">1. SSR &amp; Sweet-Spot Pricing</button>
+      <button class="tab-btn" data-tab="mc" type="button">2. Correlated Monte Carlo</button>
+      <button class="tab-btn" data-tab="ppi" type="button">3. PPI++ Human Calibration</button>
+    </div>
+
+    <section id="panel-ssr" class="panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Input JSON (SSR Bilingual + Dual-Response)</h2>
+          <p class="hint">Ubah payload JSON atau muat contoh bawaan lalu klik Jalankan SSR.</p>
+          <textarea id="ssr-input"></textarea>
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+            <button class="primary" id="run-ssr" type="button">Jalankan SSR</button>
+            <button id="reset-ssr" type="button">Muat Contoh ID</button>
+          </div>
+          <div id="ssr-err" class="err"></div>
+        </div>
+        <div class="card">
+          <h2>Hasil Kalibrasi Harga &amp; Sweet-Spot</h2>
+          <div id="ssr-kpis" class="kpi-grid"></div>
+          <div id="ssr-table"></div>
+          <div id="ssr-chart" class="svg-box"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-mc" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Input JSON (Monte Carlo + Gaussian Copula + CCC)</h2>
+          <p class="hint">Mendukung korelasi negatif konversi-CAC, piutang B2B (receivables_days), dan model recurring/non-recurring.</p>
+          <textarea id="mc-input"></textarea>
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+            <button class="primary" id="run-mc" type="button">Jalankan Monte Carlo</button>
+            <button id="reset-mc" type="button">Muat Contoh Unit Economics</button>
+          </div>
+          <div id="mc-err" class="err"></div>
+        </div>
+        <div class="card">
+          <h2>Distribusi Laba Bersih &amp; Tornado Risk Driver</h2>
+          <div id="mc-kpis" class="kpi-grid"></div>
+          <div id="mc-table"></div>
+          <div id="mc-chart" class="svg-box"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-ppi" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Input JSON (PPI++ &amp; Concept Shift Detector)</h2>
+          <p class="hint">Bandingkan skor sintetis AI dengan sampel kalibrasi manusia nyata (n >= 10) untuk mendeteksi bias sistematis.</p>
+          <textarea id="ppi-input"></textarea>
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+            <button class="primary" id="run-ppi" type="button">Jalankan Kalibrasi PPI++</button>
+            <button id="reset-ppi" type="button">Muat Contoh Kalibrasi</button>
+          </div>
+          <div id="ppi-err" class="err"></div>
+        </div>
+        <div class="card">
+          <h2>Hasil Kalibrasi PPI++ &amp; Status Concept Shift</h2>
+          <div id="ppi-kpis" class="kpi-grid"></div>
+          <div id="ppi-table"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Binova Institute (https://binovainstitute.com) | Open-Source Business Simulator v1.0.0 | Berjalan 100% lokal di browser tanpa mengirim data ke server mana pun.
+  </footer>
+
+  <script>
+const REFERENCE_SETS_EN = {
+  set1: ["It is very unlikely that I would buy this product.","It is rather unlikely that I would buy this product.","I am not sure whether I would buy this product or not.","It is rather likely that I would buy this product.","It is very likely that I would buy this product."],
+  set2: ["I would definitely not pay for this service.","I probably would not pay for this service.","I might or might not pay for this service.","I would probably pay for this service.","I would definitely pay for this service."],
+  set3: ["No, I have no interest in purchasing this and would skip it.","I doubt I would buy this; I am mostly skeptical.","I am on the fence and might try it, but I am undecided about paying.","This sounds useful and I would likely subscribe to it.","This is an easy yes and I will definitely subscribe."],
+  set4: ["Purchase is completely improbable; I do not want this.","Purchase is unlikely because I do not see enough value.","I am indifferent or uncertain about whether to purchase.","Purchase is probable if it works as described.","Purchase is highly probable; I really want to buy it."],
+  set5: ["I would pass on this and never subscribe.","I am unlikely to convert to a paid plan.","Maybe I would try it, depends on how it performs.","I would happily pay for this after trying it.","I am very likely to sign up and pay immediately."],
+  set6: ["Strongly unlikely to purchase.","Unlikely to purchase.","Neither likely nor unlikely to purchase.","Likely to purchase.","Strongly likely to purchase."],
+};
+const REFERENCE_SETS_ID = {
+  set1: ["Sangat kecil kemungkinan saya akan membeli produk ini.","Agak kecil kemungkinan saya akan membeli produk ini.","Saya belum yakin apakah akan membeli produk ini atau tidak.","Cukup besar kemungkinan saya akan membeli produk ini.","Sangat besar kemungkinan saya akan membeli produk ini."],
+  set2: ["Saya pasti tidak akan membayar untuk layanan ini.","Saya kemungkinan besar tidak akan membayar untuk layanan ini.","Saya mungkin membayar atau mungkin tidak untuk layanan ini.","Saya kemungkinan besar akan membayar untuk layanan ini.","Saya pasti akan membayar untuk layanan ini."],
+  set3: ["Tidak, saya tidak tertarik membeli ini dan akan melewatinya.","Saya ragu akan membeli ini; saya masih sangat skeptis.","Saya masih di tengah, mungkin coba dulu tapi belum yakin bayar.","Ini terdengar berguna dan saya kemungkinan akan berlangganan.","Ini keputusan mudah, saya pasti akan langsung berlangganan."],
+  set4: ["Pembelian sangat tidak mungkin karena saya tidak butuh ini.","Pembelian kecil kemungkinannya karena nilainya belum terasa.","Saya biasa saja dan masih ragu untuk membeli atau tidak.","Pembelian cukup mungkin jika hasilnya sesuai janji.","Pembelian sangat mungkin karena saya benar-benar ingin beli."],
+  set5: ["Saya akan lewatkan ini dan tidak akan pernah langganan.","Kecil kemungkinan saya beralih ke paket berbayar.","Mungkin saya coba gratis dulu, tergantung performanya.","Saya dengan senang hati akan bayar setelah mencobanya.","Sangat mungkin saya langsung daftar dan bayar hari ini."],
+  set6: ["Sangat tidak mungkin membeli.","Tidak mungkin membeli.","Ragu-ragu antara membeli atau tidak.","Mungkin membeli.","Sangat mungkin membeli."],
+};
+const ID_MARKERS = new Set(["saya","aku","tidak","nggak","gak","akan","beli","membeli","harga","mahal","murah","coba","langganan","berlangganan","produk","layanan","cocok","tertarik","ragu","pasti","mungkin","gratis","bayar","membayar","butuh","kalau","karena","untuk","dengan","yang"]);
+function roundTo(val, digits = 0) { const f = Math.pow(10, digits); const r = Math.floor(Math.abs(val) * f + 0.5 + 1e-12) / f; return val < 0 && r !== 0 ? -r : r; }
+function detectLanguage(texts) { let idHits = 0, total = 0; for (const t of texts) { const toks = String(t || "").toLowerCase().match(/[a-z]+/g) || []; total += toks.length; for (const tok of toks) if (ID_MARKERS.has(tok)) idHits += 1; } return total === 0 ? "en" : (idHits / total >= 0.08 ? "id" : "en"); }
+function extractFeatures(text) { const words = String(text || "").toLowerCase().replace(/[^\w\s]/g, " ").split(/\s+/).filter(Boolean); const feats = new Map(); const inc = (k) => feats.set(k, (feats.get(k) || 0) + 1); for (const n of [1,2,3]) for (let i = 0; i <= words.length - n; i += 1) inc("w:" + words.slice(i, i + n).join(" ")); for (const w of words) { const p = ` ${w} `; for (const n of [3,4,5]) for (let i = 0; i <= p.length - n; i += 1) inc("c:" + p.slice(i, i + n)); } return feats; }
+function buildTfidfVectors(corpus) { const nDocs = corpus.length, docFeats = corpus.map(extractFeatures), df = new Map(); for (const f of docFeats) for (const term of f.keys()) df.set(term, (df.get(term) || 0) + 1); const idf = new Map(); for (const [term, count] of df.entries()) idf.set(term, Math.log((1 + nDocs) / (1 + count)) + 1); return docFeats.map((f) => { const vec = new Map(); let normSq = 0; for (const [term, tf] of f.entries()) { const w = (1 + Math.log(tf)) * idf.get(term); vec.set(term, w); normSq += w * w; } const norm = Math.sqrt(normSq); if (norm > 0) { const inv = 1 / norm; for (const [t, v] of vec.entries()) vec.set(t, v * inv); } return vec; }); }
+function dotSparse(v1, v2) { const [a, b] = v1.size <= v2.size ? [v1, v2] : [v2, v1]; let s = 0; for (const [k, val] of a.entries()) { const bv = b.get(k); if (bv !== undefined) s += val * bv; } return s; }
+function computeSsr(texts, { lang = "auto", temperature = 1.0, epsilon = 0.0 } = {}) {
+  const resolvedLang = lang === "auto" ? detectLanguage(texts) : lang;
+  const refSets = resolvedLang === "id" ? REFERENCE_SETS_ID : REFERENCE_SETS_EN;
+  const setKeys = Object.keys(refSets), allAnchors = setKeys.flatMap((k) => refSets[k]);
+  const vectors = buildTfidfVectors([...texts, ...allAnchors]);
+  const nResp = texts.length, respVecs = vectors.slice(0, nResp), ancVecsAll = vectors.slice(nResp), nSets = setKeys.length;
+  const meanPmfs = Array.from({ length: nResp }, () => [0,0,0,0,0]);
+  let offset = 0;
+  for (let sIdx = 0; sIdx < nSets; sIdx += 1) {
+    const ancVecs = ancVecsAll.slice(offset, offset + 5); offset += 5;
+    for (let i = 0; i < nResp; i += 1) {
+      const sims = ancVecs.map((av) => dotSparse(respVecs[i], av));
+      const minS = Math.min(...sims);
+      const shifted = sims.map((s) => s - minS + (s === minS && epsilon > 0 ? epsilon : 0));
+      const sSum = shifted.reduce((a, b) => a + b, 0);
+      let pmf = sSum > 0 ? shifted.map((x) => x / sSum) : [0.2,0.2,0.2,0.2,0.2];
+      if (temperature !== 1.0) { const sc = pmf.map((p) => Math.pow(Math.max(p, 1e-12), 1 / temperature)); const scS = sc.reduce((a, b) => a + b, 0); pmf = sc.map((p) => p / scS); }
+      for (let k = 0; k < 5; k += 1) meanPmfs[i][k] += pmf[k] / nSets;
+    }
+  }
+  return { pmfs: meanPmfs, expected: meanPmfs.map((pmf) => pmf.reduce((acc, p, idx) => acc + (idx + 1) * p, 0)), p45: meanPmfs.map((pmf) => pmf[3] + pmf[4]), resolvedLang };
+}
+function ksSimilarity(pmfA, pmfB) { let ca = 0, cb = 0, m = 0; for (let i = 0; i < 5; i += 1) { ca += pmfA[i]; cb += pmfB[i]; m = Math.max(m, Math.abs(ca - cb)); } return 1 - m; }
+function pearsonCorr(xs, ys) { const n = xs.length; if (n < 2) return 0; const mx = xs.reduce((a,b)=>a+b,0)/n, my = ys.reduce((a,b)=>a+b,0)/n; let num = 0, sx = 0, sy = 0; for (let i = 0; i < n; i += 1) { const dx = xs[i]-mx, dy = ys[i]-my; num += dx*dy; sx += dx*dx; sy += dy*dy; } const d = Math.sqrt(sx)*Math.sqrt(sy); return d <= 1e-12 ? 0 : num/d; }
+function analyzeSsrSweetSpot(cfg, opts = {}) {
+  const lang = opts.lang ?? "auto", discount = Number(opts.intentDiscount ?? cfg.intent_discount ?? 0.35), temperature = Number(opts.temperature ?? 1.0), epsilon = Number(opts.epsilon ?? 0.0);
+  const records = cfg.records.map((r) => ({ ...r })), variantsMeta = cfg.variants || { Default: { label: "Default", price: 0 } }, defaultV = Object.keys(variantsMeta)[0];
+  const { pmfs, expected, p45, resolvedLang } = computeSsr(records.map((r) => r.text ?? r.response ?? ""), { lang, temperature, epsilon });
+  for (let i = 0; i < records.length; i += 1) { records[i].ssr_pmf = pmfs[i].map((x) => roundTo(x, 4)); records[i].ssr_mean = roundTo(expected[i], 2); records[i].ssr_p45 = roundTo(p45[i], 4); if (records[i].variant === undefined) records[i].variant = defaultV; if (records[i].buy_gate === undefined) records[i].buy_gate = true; }
+  const variantSummary = {};
+  for (const [vKey, meta] of Object.entries(variantsMeta)) {
+    const sub = records.map((r, idx) => ({ r, idx })).filter((x) => x.r.variant === vKey);
+    if (!sub.length) continue;
+    const n = sub.length, price = Number(meta.price || 0), flrs = sub.map((x) => Number(x.r.flr)), ssrMeans = sub.map((x) => Number(x.r.ssr_mean)), ssrP45s = sub.map((x) => Number(x.r.ssr_p45));
+    const flrT2b = flrs.filter((x) => x >= 4).length / n, dualBuy = sub.filter((x) => x.r.flr >= 4 && Boolean(x.r.buy_gate ?? true)).length / n, noBuyOptOut = sub.filter((x) => !Boolean(x.r.buy_gate ?? true)).length / n, calConv = dualBuy * discount, ssrT2b = ssrP45s.reduce((a, b) => a + b, 0) / n;
+    const flrPmf = [1,2,3,4,5].map((k) => flrs.filter((x) => Math.round(x) === k).length / n), subPmf = [0,1,2,3,4].map((k) => sub.reduce((a, x) => a + pmfs[x.idx][k], 0) / n);
+    const pri = sub.filter((x) => Boolean(x.r.priority_segment ?? true)), non = sub.filter((x) => !Boolean(x.r.priority_segment ?? true));
+    const priFlr = pri.length ? pri.filter((x) => x.r.flr >= 4).length / pri.length : flrT2b, nonFlr = non.length ? non.filter((x) => x.r.flr >= 4).length / non.length : flrT2b;
+    const priDual = pri.length ? pri.filter((x) => x.r.flr >= 4 && Boolean(x.r.buy_gate ?? true)).length / pri.length : dualBuy, nonDual = non.length ? non.filter((x) => x.r.flr >= 4 && Boolean(x.r.buy_gate ?? true)).length / non.length : dualBuy;
+    variantSummary[vKey] = { n, price, lang_used: resolvedLang, intent_discount_applied: roundTo(discount, 4), flr_mean: roundTo(flrs.reduce((a,b)=>a+b,0)/n, 2), flr_t2b_pct: roundTo(flrT2b*100, 1), dual_response_buy_pct: roundTo(dualBuy*100, 1), no_buy_opt_out_pct: roundTo(noBuyOptOut*100, 1), calibrated_conv_pct: roundTo(calConv*100, 2), ssr_mean: roundTo(ssrMeans.reduce((a,b)=>a+b,0)/n, 2), ssr_t2b_pct: roundTo(ssrT2b*100, 1), ks_similarity_flr_vs_ssr: roundTo(ksSimilarity(flrPmf, subPmf), 3), pearson_flr_vs_ssr: roundTo(pearsonCorr(flrs, ssrMeans), 3), exp_rev_100_raw: roundTo(flrT2b*100*price, 2), exp_rev_100_dual: roundTo(dualBuy*100*price, 2), exp_rev_100_calibrated: roundTo(calConv*100*price, 2), priority_flr_t2b_pct: roundTo(priFlr*100, 1), non_priority_flr_t2b_pct: roundTo(nonFlr*100, 1), priority_dual_buy_pct: roundTo(priDual*100, 1), non_priority_dual_buy_pct: roundTo(nonDual*100, 1), priority_exp_rev_100_calibrated: roundTo(priDual*discount*100*price, 2) };
+  }
+  return { meta: { lang_resolved: resolvedLang, intent_discount: roundTo(discount, 4), n_records: records.length }, variants: variantSummary, records };
+}
+class Mulberry32 { constructor(seed = 42) { this.state = seed >>> 0; } next() { this.state = (this.state + 0x6d2b79f5) >>> 0; let t = this.state; t = Math.imul(t ^ (t >>> 15), t | 1) >>> 0; t = (t ^ ((t + Math.imul(t ^ (t >>> 7), t | 61)) >>> 0)) >>> 0; return ((t ^ (t >>> 14)) >>> 0) / 4294967296.0; } }
+function erfApprox(x) { const s = x >= 0 ? 1 : -1, ax = Math.abs(x), t = 1 / (1 + 0.3275911 * ax); return s * (1 - (((((1.061405429*t - 1.453152027)*t) + 1.421413741)*t - 0.284496736)*t + 0.254829592)*t*Math.exp(-ax*ax)); }
+function normCdf(z) { return 0.5 * (1 + erfApprox(z / Math.SQRT2)); }
+function invTriangular(u, spec) { let lo = Number(spec.low), mo = Number(spec.mode), hi = Number(spec.high); if (lo === hi) return mo; if (lo > hi) [lo, hi] = [hi, lo]; mo = Math.min(Math.max(mo, lo), hi); const fc = (mo - lo) / (hi - lo); return u < fc ? lo + Math.sqrt(Math.max(u*(hi-lo)*(mo-lo), 0)) : hi - Math.sqrt(Math.max((1-u)*(hi-lo)*(hi-mo), 0)); }
+function percentile(s, p) { const n = s.length; if (!n) return 0; if (n === 1) return s[0]; const pos = (p/100)*(n-1), lo = Math.floor(pos), hi = Math.min(lo+1, n-1); return s[lo] + (pos-lo)*(s[hi]-s[lo]); }
+function pctSummary(arr) { const s = [...arr].sort((a,b)=>a-b); return { p10: roundTo(percentile(s,10),2), p50: roundTo(percentile(s,50),2), p90: roundTo(percentile(s,90),2), mean: roundTo(s.reduce((a,b)=>a+b,0)/s.length,2) }; }
+function computeSingleUE(conv, cac, gm, v4, price, leads, fixedCost, isRec, recDays, coc) { const cust = leads*Math.max(conv,0), ugp = price*Math.max(gm,0), ltv = isRec ? ugp/Math.max(v4,0.005) : ugp*Math.max(v4,1), wcTied = cust*price*(Math.max(recDays,0)/30), wcDrag = wcTied*(Math.max(coc,0)/12); return { netProfit: cust*(ltv-cac) - fixedCost - wcDrag, ltvCac: ltv/Math.max(cac,1e-6), paybackMo: cac/Math.max(ugp,1e-6), ltv, wcTied }; }
+function resolveFourthDist(dists, isRec) { if (isRec) return ["monthly_churn", dists.monthly_churn, "Monthly Churn Rate"]; if (dists.annual_repeat_orders) return ["annual_repeat_orders", dists.annual_repeat_orders, "Annual Repeat Orders"]; const c = dists.monthly_churn; return ["annual_repeat_orders", { low: roundTo(1+Math.max(1-Number(c.high),0),4), mode: roundTo(1+Math.max(1-Number(c.mode),0),4), high: roundTo(1+Math.max(1-Number(c.low),0),4) }, "Annual Repeat Orders"]; }
+function simulateUnitEconomics(cfg) {
+  const n = Number(cfg.n_trials ?? 10000), seed = Number(cfg.seed ?? 42), rng = new Mulberry32(seed), dists = cfg.distributions, price = Number(cfg.price), leads = Number(cfg.leads_per_month ?? 500), fixedCost = Number(cfg.fixed_monthly_cost ?? 0), isRec = Boolean(cfg.is_recurring ?? true), rho = Math.max(-0.95, Math.min(0.95, Number(cfg.conv_cac_corr ?? -0.55))), recDays = Number(cfg.receivables_days ?? 0), coc = Number(cfg.annual_cost_of_capital ?? 0.12);
+  const [k4, d4, lbl4] = resolveFourthDist(dists, isRec), rhoComp = Math.sqrt(Math.max(1 - rho*rho, 0));
+  const netProfits = [], ltvCacs = [], paybacks = [], ltvs = [], wcList = [];
+  for (let i = 0; i < n; i += 1) {
+    const u1 = Math.max(rng.next(), 1e-12), u2 = rng.next(), r = Math.sqrt(-2*Math.log(u1)), th = 2*Math.PI*u2;
+    const z1 = r*Math.cos(th), z2 = rho*z1 + rhoComp*(r*Math.sin(th));
+    const res = computeSingleUE(invTriangular(normCdf(z1), dists.conversion_rate), invTriangular(normCdf(z2), dists.cac), invTriangular(rng.next(), dists.gross_margin), invTriangular(rng.next(), d4), price, leads, fixedCost, isRec, recDays, coc);
+    netProfits.push(res.netProfit); ltvCacs.push(res.ltvCac); paybacks.push(res.paybackMo); ltvs.push(res.ltv); wcList.push(res.wcTied);
+  }
+  const active = { conversion_rate: dists.conversion_rate, cac: dists.cac, gross_margin: dists.gross_margin, [k4]: d4 };
+  const labels = { conversion_rate: "Conversion Rate", cac: "Customer Acquisition Cost (CAC)", gross_margin: "Gross Margin %", [k4]: lbl4 };
+  const base = Object.fromEntries(Object.entries(active).map(([k, v]) => [k, Number(v.mode)]));
+  const baseProfit = computeSingleUE(base.conversion_rate, base.cac, base.gross_margin, base[k4], price, leads, fixedCost, isRec, recDays, coc).netProfit;
+  const tornado = Object.entries(active).map(([k, spec]) => {
+    const lo = { ...base, [k]: Number(spec.low) }, hi = { ...base, [k]: Number(spec.high) };
+    const pLo = computeSingleUE(lo.conversion_rate, lo.cac, lo.gross_margin, lo[k4], price, leads, fixedCost, isRec, recDays, coc).netProfit;
+    const pHi = computeSingleUE(hi.conversion_rate, hi.cac, hi.gross_margin, hi[k4], price, leads, fixedCost, isRec, recDays, coc).netProfit;
+    return { variable: k, label: labels[k], profit_at_low: roundTo(pLo,2), profit_at_high: roundTo(pHi,2), swing: roundTo(Math.abs(pHi-pLo),2) };
+  }).sort((a,b) => b.swing - a.swing);
+  return { n_trials: n, seed, is_recurring: isRec, conv_cac_corr: roundTo(rho,3), receivables_days: recDays, prob_break_even_pct: roundTo((netProfits.filter(x=>x>0).length/n)*100,1), prob_ltv_cac_ge_3_pct: roundTo((ltvCacs.filter(x=>x>=3).length/n)*100,1), base_deterministic_profit: roundTo(baseProfit,2), net_profit: pctSummary(netProfits), ltv: pctSummary(ltvs), ltv_cac: pctSummary(ltvCacs), payback_months: pctSummary(paybacks), working_capital_tied: recDays > 0 ? pctSummary(wcList) : null, top_risk_driver: tornado.length ? tornado[0].label : null, tornado };
+}
+function normPpf(p) {
+  if (p <= 0 || p >= 1) throw new Error("Probability p must be strictly between 0 and 1.");
+  const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239], b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155288572], c=[-0.007784894002430293,-0.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783], d=[0.007784695709041462,0.3224671290700398,2.445134137142996,3.754408661907416], plow=0.02425, phigh=1-plow;
+  if (p < plow) { const q = Math.sqrt(-2*Math.log(p)); return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1); }
+  if (p > phigh) { const q = Math.sqrt(-2*Math.log(1-p)); return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1); }
+  const q = p-0.5, r = q*q; return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);
+}
+const arrMean = (a) => a.reduce((s,x)=>s+x,0)/a.length;
+const arrVar = (a) => { if (a.length < 2) return 0; const m = arrMean(a); return a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1); };
+const arrCov = (x,y) => { if (x.length < 2) return 0; const mx = arrMean(x), my = arrMean(y); let s = 0; for (let i = 0; i < x.length; i += 1) s += (x[i]-mx)*(y[i]-my); return s/(x.length-1); };
+function calibratePpi(yCal, yhatCal, yhatUnlabeled, { alpha = 0.05, shiftThreshold = null } = {}) {
+  const yc = yCal.map(Number), yhc = yhatCal.map(Number), yhu = yhatUnlabeled.map(Number), n = yc.length, N = yhu.length;
+  if (n !== yhc.length) throw new Error("Y_human_cal and Yhat_llm_cal must have equal length.");
+  if (n < 5 || N < 5) throw new Error("Need at least 5 calibration samples and 5 synthetic samples.");
+  if (!(alpha > 0 && alpha < 1)) throw new Error("alpha must be strictly between 0 and 1.");
+  const cov = arrCov(yc, yhc), varYh = arrVar(yhc), lam = varYh > 1e-12 ? Math.max(0, Math.min(1, cov / ((1 + n/N)*varYh))) : 0;
+  const rects = yc.map((y,i) => y - lam*yhc[i]), thetaPpi = lam*arrMean(yhu) + arrMean(rects), se = Math.sqrt(Math.max(arrVar(rects)/n + (lam**2)*arrVar(yhu)/N, 0)), z = normPpf(1 - alpha/2);
+  const naiveLlm = arrMean(yhu), humanOnly = arrMean(yc), humanSe = Math.sqrt(arrVar(yc)/n), biasDelta = arrMean(yc.map((y,i)=>y-yhc[i]));
+  const scaleType = Math.max(...yc, ...yhc, ...yhu) > 1.5 ? "likert_1_5" : "binary_0_1";
+  const effThreshold = shiftThreshold !== null ? Number(shiftThreshold) : (scaleType === "likert_1_5" ? 0.60 : 0.15);
+  const conceptShiftDetected = Math.abs(biasDelta) > effThreshold;
+  let decisionRule = "TRUST_AND_CALIBRATE_PPI";
+  if (conceptShiftDetected && lam < 0.25) decisionRule = "ABANDON_SYNTHETIC_SEVERE_SHIFT";
+  else if (conceptShiftDetected) decisionRule = "CORRECT_WITH_PPI_SHIFT_WARNING";
+  const varRed = humanSe > 1e-12 ? (1 - (se**2)/Math.max(humanSe**2, 1e-12))*100 : 0;
+  return { n_human_calibration: n, N_synthetic_unlabeled: N, alpha, z_critical: roundTo(z,6), scale_detected: scaleType, optimal_lambda: roundTo(lam,3), naive_llm_mean: roundTo(naiveLlm,4), human_only_mean: roundTo(humanOnly,4), human_only_se: roundTo(humanSe,4), bias_delta: roundTo(biasDelta,4), shift_threshold: roundTo(effThreshold,4), concept_shift_detected: conceptShiftDetected, decision_rule: decisionRule, calibrated_ppi_mean: roundTo(thetaPpi,4), calibrated_ppi_se: roundTo(se,4), ci_level_pct: roundTo((1-alpha)*100,1), ci_bounds: [roundTo(thetaPpi-z*se,4), roundTo(thetaPpi+z*se,4)], variance_reduction_pct: roundTo(varRed,1) };
+}
+
+const SAMPLES = {
+  ssr: {
+    title: "KasirUMKM Pro - Uji Harga 4 Varian", currency_symbol: "Rp", currency_divisor: 1000000, currency_unit_label: "Juta IDR", intent_discount: 0.30,
+    variants: { A_Base: { label: "A: Dasar Rp99k", price: 99000 }, B_Fix: { label: "B: Onboarding WA Rp99k", price: 99000 }, C_Mid: { label: "C: Pro Stok+Kas Rp199k", price: 199000 }, D_Prem: { label: "D: Concierge Rp499k", price: 499000 } },
+    records: [
+      { id: 1, income_tier: "UMKM Tumbuh", priority_segment: true, variant: "A_Base", flr: 4, buy_gate: false, text: "Produknya menarik tapi saya ragu setup awalnya ribet kalau tidak dibantu." },
+      { id: 2, income_tier: "UMKM Tumbuh", priority_segment: true, variant: "B_Fix", flr: 5, buy_gate: true, text: "Kalau dibantu setup lewat WhatsApp, saya pasti akan langsung berlangganan." },
+      { id: 3, income_tier: "UMKM Tumbuh", priority_segment: true, variant: "C_Mid", flr: 5, buy_gate: true, text: "Paket Pro Rp199rb sangat cocok untuk kontrol stok, saya pasti akan bayar." },
+      { id: 4, income_tier: "UMKM Tumbuh", priority_segment: true, variant: "D_Prem", flr: 3, buy_gate: false, text: "Fitur lengkap tapi harga Rp499rb agak berat untuk toko saya saat ini." },
+      { id: 5, income_tier: "Mikro", priority_segment: false, variant: "A_Base", flr: 2, buy_gate: false, text: "Saya ragu akan membeli, buku catatan gratis masih cukup." },
+      { id: 6, income_tier: "Mikro", priority_segment: false, variant: "B_Fix", flr: 3, buy_gate: false, text: "Mungkin saya coba gratis dulu, belum yakin bayar bulanan." },
+      { id: 7, income_tier: "Mikro", priority_segment: false, variant: "C_Mid", flr: 1, buy_gate: false, text: "Tidak, harga terlalu mahal dan saya pasti melewatinya." },
+      { id: 8, income_tier: "Mikro", priority_segment: false, variant: "D_Prem", flr: 1, buy_gate: false, text: "Sangat tidak mungkin saya membayar layanan semahal ini." }
+    ]
+  },
+  mc: {
+    title: "KasirUMKM Pro - Variant C (Rp199k/bln)", currency_symbol: "Rp", currency_divisor: 1000000, currency_unit_label: "Juta IDR", n_trials: 10000, seed: 42, leads_per_month: 500, fixed_monthly_cost: 15000000, price: 199000, is_recurring: true, conv_cac_corr: -0.55, receivables_days: 0, annual_cost_of_capital: 0.12,
+    distributions: { conversion_rate: { low: 0.03, mode: 0.06, high: 0.10 }, cac: { low: 80000, mode: 140000, high: 240000 }, gross_margin: { low: 0.72, mode: 0.80, high: 0.88 }, monthly_churn: { low: 0.05, mode: 0.10, high: 0.18 } }
+  },
+  ppi: {
+    alpha: 0.05,
+    Y_human_cal: [1,0,1,0,0,1,0,1,0,0,1,0],
+    Yhat_llm_cal: [0.8,0.2,0.7,0.3,0.2,0.9,0.4,0.8,0.3,0.2,0.7,0.3],
+    Yhat_llm_unlabeled: [0.7,0.3,0.8,0.2,0.6,0.4,0.9,0.1,0.5,0.7,0.2,0.8,0.6,0.3,0.4]
+  }
+};
+
+let lastOutput = {};
+let uiLang = "id";
+const fmtNum = (n, dec = 2) => Number(n).toLocaleString(uiLang === "id" ? "id-ID" : "en-US", { maximumFractionDigits: dec });
+
+function showErr(id, msg) { const el = document.getElementById(id); if (!msg) { el.style.display = "none"; el.textContent = ""; return; } el.style.display = "block"; el.textContent = msg; }
+function renderBarSvg(items, title, valueKey, unitLabel) {
+  const w = 520, rowH = 34, padL = 145, padR = 75, padT = 34, h = padT + items.length * rowH + 16;
+  const maxV = Math.max(...items.map((x) => Math.abs(x[valueKey])), 1e-9);
+  const bars = items.map((it, idx) => {
+    const y = padT + idx * rowH, bw = Math.max(4, (Math.abs(it[valueKey]) / maxV) * (w - padL - padR)), fill = it[valueKey] >= 0 ? "#0f766e" : "#b91c1c";
+    return `<text x="${padL - 8}" y="${y + 16}" text-anchor="end" font-size="11" fill="#334155">${it.label}</text><rect x="${padL}" y="${y + 4}" width="${bw.toFixed(1)}" height="18" rx="4" fill="${fill}" /><text x="${(padL + bw + 6).toFixed(1)}" y="${y + 16}" font-size="11" font-weight="600" fill="#0f172a">${fmtNum(it[valueKey], 2)}</text>`;
+  }).join("");
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="100%" style="max-width:${w}px;display:block;"><text x="10" y="20" font-size="12" font-weight="700" fill="#0f172a">${title} (${unitLabel})</text>${bars}</svg>`;
+}
+
+function runSsr() {
+  showErr("ssr-err", "");
+  try {
+    const cfg = JSON.parse(document.getElementById("ssr-input").value);
+    const res = analyzeSsrSweetSpot(cfg, { lang: "auto" });
+    lastOutput = { module: "ssr", result: res };
+    const entries = Object.entries(res.variants), div = Number(cfg.currency_divisor || 1), unit = cfg.currency_unit_label || cfg.currency_symbol || "";
+    const best = entries.slice().sort((a, b) => b[1].exp_rev_100_calibrated - a[1].exp_rev_100_calibrated)[0];
+    document.getElementById("ssr-kpis").innerHTML = [
+      ["Bahasa Terdeteksi", res.meta.lang_resolved.toUpperCase(), ""],
+      ["Diskon Morwitz", `${(res.meta.intent_discount * 100).toFixed(0)}%`, ""],
+      ["Varian Terbaik", best ? best[0] : "-", "ok"],
+      ["Rev Kalibrasi /100", best ? `${fmtNum(best[1].exp_rev_100_calibrated / div, 2)} ${unit}` : "-", "ok"],
+    ].map(([k, v, c]) => `<div class="kpi"><div class="kpi-label">${k}</div><div class="kpi-val ${c}">${v}</div></div>`).join("");
+    const rows = entries.map(([k, v]) => `<tr><td><strong>${k}</strong></td><td>${v.flr_t2b_pct}%</td><td>${v.dual_response_buy_pct}%</td><td>${v.calibrated_conv_pct}%</td><td>${v.ssr_mean}</td><td>${fmtNum(v.exp_rev_100_calibrated / div, 2)}</td></tr>`).join("");
+    document.getElementById("ssr-table").innerHTML = `<table><thead><tr><th>Varian</th><th>Raw T2B</th><th>Dual-Buy</th><th>Cal. Conv</th><th>SSR Mean</th><th>Rev/100 (${unit})</th></tr></thead><tbody>${rows}</tbody></table>`;
+    document.getElementById("ssr-chart").innerHTML = renderBarSvg(entries.map(([k, v]) => ({ label: k, val: v.exp_rev_100_calibrated / div })), "Expected Calibrated Revenue per 100 Leads", "val", unit);
+  } catch (e) { showErr("ssr-err", e.message); }
+}
+
+function runMc() {
+  showErr("mc-err", "");
+  try {
+    const cfg = JSON.parse(document.getElementById("mc-input").value);
+    const res = simulateUnitEconomics(cfg);
+    lastOutput = { module: "monte_carlo", result: res };
+    const div = Number(cfg.currency_divisor || 1), unit = cfg.currency_unit_label || cfg.currency_symbol || "";
+    const beClass = res.prob_break_even_pct >= 80 ? "ok" : res.prob_break_even_pct >= 50 ? "warn" : "danger";
+    document.getElementById("mc-kpis").innerHTML = [
+      ["P10 (Bear)", `${fmtNum(res.net_profit.p10 / div, 2)} ${unit}`, res.net_profit.p10 >= 0 ? "ok" : "danger"],
+      ["P50 (Median)", `${fmtNum(res.net_profit.p50 / div, 2)} ${unit}`, res.net_profit.p50 >= 0 ? "ok" : "danger"],
+      ["P90 (Bull)", `${fmtNum(res.net_profit.p90 / div, 2)} ${unit}`, "ok"],
+      ["Prob. Break-Even", `${res.prob_break_even_pct}%`, beClass],
+      ["Top Risk Driver", res.top_risk_driver, "warn"],
+    ].map(([k, v, c]) => `<div class="kpi"><div class="kpi-label">${k}</div><div class="kpi-val ${c}">${v}</div></div>`).join("");
+    const tRows = res.tornado.map((t) => `<tr><td><strong>${t.label}</strong></td><td>${fmtNum(t.profit_at_low / div, 2)}</td><td>${fmtNum(t.profit_at_high / div, 2)}</td><td>${fmtNum(t.swing / div, 2)}</td></tr>`).join("");
+    document.getElementById("mc-table").innerHTML = `<table><thead><tr><th>Parameter</th><th>Profit @ Low</th><th>Profit @ High</th><th>Swing (${unit})</th></tr></thead><tbody>${tRows}</tbody></table>`;
+    document.getElementById("mc-chart").innerHTML = renderBarSvg(res.tornado.map((t) => ({ label: t.label.slice(0, 20), val: t.swing / div })), "Tornado Sensitivity Swing", "val", unit);
+  } catch (e) { showErr("mc-err", e.message); }
+}
+
+function runPpi() {
+  showErr("ppi-err", "");
+  try {
+    const d = JSON.parse(document.getElementById("ppi-input").value);
+    const res = calibratePpi(d.Y_human_cal, d.Yhat_llm_cal, d.Yhat_llm_unlabeled, { alpha: d.alpha || 0.05 });
+    lastOutput = { module: "ppi", result: res };
+    const shiftClass = res.concept_shift_detected ? "danger" : "ok";
+    document.getElementById("ppi-kpis").innerHTML = [
+      ["PPI++ Mean", fmtNum(res.calibrated_ppi_mean, 4), "ok"],
+      [`CI (${res.ci_level_pct}%)`, `[${res.ci_bounds[0]}, ${res.ci_bounds[1]}]`, ""],
+      ["Optimal Lambda", res.optimal_lambda, ""],
+      ["Concept Shift", res.concept_shift_detected ? "TERDETEKSI" : "AMAN", shiftClass],
+    ].map(([k, v, c]) => `<div class="kpi"><div class="kpi-label">${k}</div><div class="kpi-val ${c}">${v}</div></div>`).join("");
+    document.getElementById("ppi-table").innerHTML = `<table><tbody>
+      <tr><th>Decision Rule</th><td><strong>${res.decision_rule}</strong></td></tr>
+      <tr><th>Naive LLM Mean</th><td>${res.naive_llm_mean}</td></tr>
+      <tr><th>Human-Only Mean (SE)</th><td>${res.human_only_mean} (${res.human_only_se})</td></tr>
+      <tr><th>Bias Delta vs Threshold</th><td>${res.bias_delta} (batas: ${res.shift_threshold})</td></tr>
+      <tr><th>Variance Reduction</th><td>${res.variance_reduction_pct}%</td></tr>
+      <tr><th>Z-Critical (alpha=${res.alpha})</th><td>${res.z_critical}</td></tr>
+    </tbody></table>`;
+  } catch (e) { showErr("ppi-err", e.message); }
+}
+
+document.querySelectorAll(".tab-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
+  });
+});
+document.getElementById("reset-ssr").addEventListener("click", () => { document.getElementById("ssr-input").value = JSON.stringify(SAMPLES.ssr, null, 2); runSsr(); });
+document.getElementById("reset-mc").addEventListener("click", () => { document.getElementById("mc-input").value = JSON.stringify(SAMPLES.mc, null, 2); runMc(); });
+document.getElementById("reset-ppi").addEventListener("click", () => { document.getElementById("ppi-input").value = JSON.stringify(SAMPLES.ppi, null, 2); runPpi(); });
+document.getElementById("run-ssr").addEventListener("click", runSsr);
+document.getElementById("run-mc").addEventListener("click", runMc);
+document.getElementById("run-ppi").addEventListener("click", runPpi);
+document.getElementById("lang-toggle").addEventListener("click", () => { uiLang = uiLang === "id" ? "en" : "id"; runSsr(); runMc(); runPpi(); });
+document.getElementById("export-btn").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(lastOutput, null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "binova-business-simulator-output.json"; a.click();
+});
+document.getElementById("ssr-input").value = JSON.stringify(SAMPLES.ssr, null, 2);
+document.getElementById("mc-input").value = JSON.stringify(SAMPLES.mc, null, 2);
+document.getElementById("ppi-input").value = JSON.stringify(SAMPLES.ppi, null, 2);
+runSsr(); runMc(); runPpi();
+  </script>
+</body>
+</html>
