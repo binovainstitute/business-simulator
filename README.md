@@ -53,6 +53,6 @@ python3 scripts/aipw_ppi_calibrator.py --input examples/ppi_sample.json --alpha 
 
 ## License & Academic Attribution
 
-- **Code (`scripts/`, `core/`, `app/`, `test/`):** Apache License 2.0 (see `LICENSE` and `NOTICE`).
+- **Code (`scripts/`, `core/`, `app/`, `test/`):** Apache License 2.0 (see `LICENSE` (Apache 2.0) and `LICENSE-CONTENT` (CC BY-SA 4.0) and `NOTICE`).
 - **Methodology, Prompts & Guides (`SKILL.md`, `SKILL-chat.md`, `references/`):** CC BY-SA 4.0.
 - **Academic Citations:** Independent clean-room implementation inspired by peer-reviewed literature listed in `ATTRIBUTIONS.md` and `references/papers_and_repos.md`. Not affiliated with or endorsed by any cited institution or vendor.
