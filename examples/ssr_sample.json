@@ -1,0 +1,23 @@
+{
+  "title": "KasirUMKM Pro - Uji Harga 4 Varian",
+  "currency_symbol": "Rp",
+  "currency_divisor": 1000000,
+  "currency_unit_label": "Juta IDR",
+  "intent_discount": 0.30,
+  "variants": {
+    "A_Base": { "label": "A: Dasar Rp99k", "price": 99000 },
+    "B_Fix": { "label": "B: Onboarding WA Rp99k", "price": 99000 },
+    "C_Mid": { "label": "C: Pro Stok+Kas Rp199k", "price": 199000 },
+    "D_Prem": { "label": "D: Concierge Rp499k", "price": 499000 }
+  },
+  "records": [
+    { "id": 1, "income_tier": "UMKM Tumbuh", "priority_segment": true, "variant": "A_Base", "flr": 4, "buy_gate": false, "text": "Produknya menarik tapi saya ragu setup awalnya ribet kalau tidak dibantu." },
+    { "id": 2, "income_tier": "UMKM Tumbuh", "priority_segment": true, "variant": "B_Fix", "flr": 5, "buy_gate": true, "text": "Kalau dibantu setup lewat WhatsApp, saya pasti akan langsung berlangganan." },
+    { "id": 3, "income_tier": "UMKM Tumbuh", "priority_segment": true, "variant": "C_Mid", "flr": 5, "buy_gate": true, "text": "Paket Pro Rp199rb sangat cocok untuk kontrol stok, saya pasti akan bayar." },
+    { "id": 4, "income_tier": "UMKM Tumbuh", "priority_segment": true, "variant": "D_Prem", "flr": 3, "buy_gate": false, "text": "Fitur lengkap tapi harga Rp499rb agak berat untuk toko saya saat ini." },
+    { "id": 5, "income_tier": "Mikro", "priority_segment": false, "variant": "A_Base", "flr": 2, "buy_gate": false, "text": "Saya ragu akan membeli, buku catatan gratis masih cukup." },
+    { "id": 6, "income_tier": "Mikro", "priority_segment": false, "variant": "B_Fix", "flr": 3, "buy_gate": false, "text": "Mungkin saya coba gratis dulu, belum yakin bayar bulanan." },
+    { "id": 7, "income_tier": "Mikro", "priority_segment": false, "variant": "C_Mid", "flr": 1, "buy_gate": false, "text": "Tidak, harga terlalu mahal dan saya pasti melewatinya." },
+    { "id": 8, "income_tier": "Mikro", "priority_segment": false, "variant": "D_Prem", "flr": 1, "buy_gate": false, "text": "Sangat tidak mungkin saya membayar layanan semahal ini." }
+  ]
+}

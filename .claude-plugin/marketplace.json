@@ -1,0 +1,25 @@
+{
+  "name": "binova-business-simulator",
+  "owner": {
+    "name": "Binova Institute",
+    "url": "https://binovainstitute.com",
+    "email": "info@binovainstitute.com"
+  },
+  "metadata": {
+    "description": "Open-source 6-stage Business Simulator (bilingual EN/ID SSR, Dual-Response Conjoint, 10,000-trial Correlated Monte Carlo, PPI++ Concept Shift Calibrator) with 0 external dependencies.",
+    "version": "1.0.0",
+    "homepage": "https://binovainstitute.com/business-simulator/",
+    "license": "Apache-2.0 AND CC-BY-SA-4.0"
+  },
+  "plugins": [
+    {
+      "name": "business-simulator",
+      "source": "./",
+      "description": "6-stage synthetic customer and business review simulator with 0-dependency Python & Node.js statistical engines.",
+      "version": "1.0.0",
+      "skills": [
+        "./SKILL.md"
+      ]
+    }
+  ]
+}

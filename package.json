@@ -1,0 +1,27 @@
+{
+  "name": "@binovainstitute/business-simulator",
+  "version": "1.0.0",
+  "description": "Open-source 6-stage Business Simulator & Synthetic Customer Audit Engine (0 dependencies, Python + Node.js verified parity)",
+  "type": "module",
+  "main": "core/engine.mjs",
+  "scripts": {
+    "test": "node --test test/parity.test.mjs"
+  },
+  "keywords": [
+    "business-simulator",
+    "unit-economics",
+    "monte-carlo",
+    "conjoint-analysis",
+    "semantic-similarity-rating",
+    "prediction-powered-inference",
+    "ai-skill",
+    "binova-institute"
+  ],
+  "author": "Binova Institute (PT Inovasi Berdampak Besar)",
+  "license": "Apache-2.0",
+  "homepage": "https://binovainstitute.com/business-simulator/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/binovainstitute/business-simulator.git"
+  }
+}

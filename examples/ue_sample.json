@@ -1,0 +1,21 @@
+{
+  "title": "KasirUMKM Pro - Variant C (Rp199k/bln)",
+  "currency_symbol": "Rp",
+  "currency_divisor": 1000000,
+  "currency_unit_label": "Juta IDR",
+  "n_trials": 10000,
+  "seed": 42,
+  "leads_per_month": 500,
+  "fixed_monthly_cost": 15000000,
+  "price": 199000,
+  "is_recurring": true,
+  "conv_cac_corr": -0.55,
+  "receivables_days": 0,
+  "annual_cost_of_capital": 0.12,
+  "distributions": {
+    "conversion_rate": { "low": 0.03, "mode": 0.06, "high": 0.10 },
+    "cac": { "low": 80000, "mode": 140000, "high": 240000 },
+    "gross_margin": { "low": 0.72, "mode": 0.80, "high": 0.88 },
+    "monthly_churn": { "low": 0.05, "mode": 0.10, "high": 0.18 }
+  }
+}
