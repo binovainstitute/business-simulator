@@ -1,5 +1,10 @@
 # Binova Business Simulator (`v1.0.0`)
 
+[![Content License: CC BY-SA 4.0](https://img.shields.io/badge/Content_License-CC_BY--SA_4.0-lightgrey.svg)](LICENSE-CONTENT)
+[![Code License: Apache 2.0](https://img.shields.io/badge/Code_License-Apache_2.0-blue.svg)](LICENSE)
+[![Zero Dependencies](https://img.shields.io/badge/Dependencies-0_Stdlib_Only-0f766e.svg)](core/engine.mjs)
+[![Binova Institute](https://img.shields.io/badge/By-Binova_Institute-191839.svg)](https://binovainstitute.com/business-simulator/)
+
 **0 Dependencies · Stdlib-Only · Python + Node.js Verified Parity · Offline HTML App · Clean-Room Open Source**
 
 An open-source 6-stage Business Simulator and Public AI Skill by **[Binova Institute](https://binovainstitute.com)** (PT Inovasi Berdampak Besar) to stress-test **Problem-Solution Fit**, **Product-Market Fit**, **Business Model Fit (Offer x Pricing x Unit Economics)**, and **Funnel Closing** before committing capital or engineering time.
@@ -45,11 +50,25 @@ python3 scripts/unit_economics_monte_carlo.py --input examples/ue_sample.json --
 python3 scripts/aipw_ppi_calibrator.py --input examples/ppi_sample.json --alpha 0.05
 ```
 
-## Binova Open-Source Decision & Finance Collection
+## Binova Open-Source Decision & Finance Ecosystem
 
-- **[Business Simulator](https://binovainstitute.com/business-simulator/)** (`v1.0.0`, [GitHub](https://github.com/binovainstitute/business-simulator)): Validate market demand, pricing sweet spots, unit economics risk, and sales closing scripts.
-- **[Financial Review Canvas](https://binovainstitute.com/financial-review-canvas/)** (`v1.0.0`, [GitHub](https://github.com/binovainstitute/financial-review-canvas)): Audit trailing 3 to 24 month financial statements before making capital decisions.
-- **[Financial Decision Canvas](https://binovainstitute.com/financial-decision-canvas/)** (`v1.2.0`, [GitHub](https://github.com/binovainstitute/financial-decision-canvas)): Stress-test capital decisions across 5 financial gates.
+Use **Business Simulator** alongside all 6 zero-dependency open-source tools from **Binova Institute**:
+
+| Tool | Pillar | Purpose | Links |
+| :--- | :--- | :--- | :--- |
+| **[binova-cash-parser](https://github.com/binovainstitute/binova-cash-parser)** | Finance | Bank statement parsing and cash flow categorization | [GitHub](https://github.com/binovainstitute/binova-cash-parser) |
+| **[binova-finance-calculator](https://github.com/binovainstitute/binova-finance-calculator)** | Finance | Quick BEP, cash runway, margin, and sensitivity calculator | [Web](https://binovainstitute.com/finance-calculator/) / [GitHub](https://github.com/binovainstitute/binova-finance-calculator) |
+| **[Financial Review Canvas](https://github.com/binovainstitute/financial-review-canvas)** | Finance | 5-Pillar trailing financial statement diagnostic (v1.0.0) | [Web](https://binovainstitute.com/financial-review-canvas/) / [GitHub](https://github.com/binovainstitute/financial-review-canvas) |
+| **[Financial Decision Canvas](https://github.com/binovainstitute/financial-decision-canvas)** | Finance | 5-Gate forward capital allocation stress-test (v1.2.0) | [Web](https://binovainstitute.com/financial-decision-canvas/) / [GitHub](https://github.com/binovainstitute/financial-decision-canvas) |
+| **Business Simulator (this repo)** | Bisnis | 6-stage market, pricing WTP, and Monte Carlo unit economics (v1.0.0) | [Web](https://binovainstitute.com/business-simulator/) / [GitHub](https://github.com/binovainstitute/business-simulator) |
+| **[binova-geo-radar](https://github.com/binovainstitute/binova-geo-radar)** | Inovasi | Live technical GEO/AEO scanner and 3-AI visibility audit (v1.0.0) | [Web](https://binovainstitute.com/geo-radar/) / [GitHub](https://github.com/binovainstitute/binova-geo-radar) |
+
+## Learn, Apply & Connect with Binova Institute
+
+- **Informal MBA & 26 Practical Playbooks**: https://binovainstitute.com/blog/
+- **Boardroom Approval Pack (Corporate Clinics & Pilot Sessions)**: https://binovainstitute.com/boardroom-pack/
+- **LinkedIn**: https://www.linkedin.com/company/binovainstitute/
+- **Threads Ecosystem**: [@binovainstitute](https://www.threads.com/@binovainstitute) | [@bisnisframework](https://www.threads.com/@bisnisframework) | [@inovasiframework](https://www.threads.com/@inovasiframework)
 
 ## License & Academic Attribution
 
